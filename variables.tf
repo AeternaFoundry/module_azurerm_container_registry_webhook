@@ -100,7 +100,7 @@ EOT
         v.status == null || (contains(["disabled", "enabled"], v.status))
       )
     ])
-    error_message = "must be one of: disabled, enabled"
+    error_message = "must be one of: \"disabled\", \"enabled\""
   }
   validation {
     condition = alltrue([
@@ -108,7 +108,15 @@ EOT
         alltrue([for x in v.actions : contains(["chart_delete", "chart_push", "delete", "push", "quarantine"], x)])
       )
     ])
-    error_message = "must be one of: chart_delete, chart_push, delete, push, quarantine"
+    error_message = "must be one of: \"chart_delete\", \"chart_push\", \"delete\", \"push\", \"quarantine\""
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.container_registry_webhooks : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
   }
   validation {
     condition = alltrue([
@@ -118,6 +126,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
